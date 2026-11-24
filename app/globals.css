@@ -1,26 +1,221 @@
 @import "tailwindcss";
 
+/*
+ * 面試間配色：栗子黃的牆、深木色的長桌、小栗的綠色外套。
+ * 紅色（spot）只用在吊燈、馬克杯和印章。
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #fffdf8;
+  --surface: #ffffff;
+  --foreground: #351d13;
+  --muted: #765c4e;
+  --line: #e9ddcc;
+  --primary: #351d13;
+  --on-primary: #ffd75f;
+  --accent: #17694f;
+  --on-accent: #ffffff;
+  --accent-soft: #dcf0e5;
+  --mine: #dcf0e5;
+  --warn: #a8530f;
+  --danger: #b3261e;
+  --spot: #d9442b;
+  --wall: #ffd052;
+  --on-wall: #351d13;
+  --desk: #93522f;
+  --desk-deep: #6e3b20;
+  --on-desk: #fff3d9;
+  --night: #351d13;
+  --on-night: #fff3d9;
+  --lamplight: rgb(255 255 255 / 0.28);
+  --sky: #bfe3ef;
+  --sun: #fff0b8;
+  --hill: #8cc7a4;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1d1410;
+    --surface: #2a1e18;
+    --foreground: #f9ebd9;
+    --muted: #c2aa99;
+    --line: #47362c;
+    --primary: #ffd052;
+    --on-primary: #351d13;
+    --accent: #86d3b3;
+    --on-accent: #0d2c21;
+    --accent-soft: #20392f;
+    --mine: #20392f;
+    --warn: #f2b27c;
+    --danger: #ff9d94;
+    --spot: #ff8268;
+    --wall: #5f4720;
+    --on-wall: #fff0cf;
+    --desk: #6f4026;
+    --desk-deep: #4f2c19;
+    --on-desk: #fff0d6;
+    --night: #120b08;
+    --on-night: #f9ebd9;
+    --lamplight: rgb(255 214 120 / 0.16);
+    --sky: #2d3f5c;
+    --sun: #f6e7b4;
+    --hill: #2f4f47;
+    color-scheme: dark;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-mine: var(--mine);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-spot: var(--spot);
+  --color-wall: var(--wall);
+  --color-on-wall: var(--on-wall);
+  --color-desk: var(--desk);
+  --color-desk-deep: var(--desk-deep);
+  --color-on-desk: var(--on-desk);
+  --color-night: var(--night);
+  --color-on-night: var(--on-night);
+  --color-lamplight: var(--lamplight);
+  --color-sky: var(--sky);
+  --color-sun: var(--sun);
+  --color-hill: var(--hill);
+  --font-sans: var(--font-go-round), "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-go-round), "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- 人偶與對話動畫 ---- */
+
+.doll * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.doll-breathe {
+  transform-origin: bottom;
+  animation: doll-breathe 3.6s ease-in-out infinite;
+}
+.doll-head {
+  transform-origin: 50% 90%;
+}
+.doll-head-talk {
+  animation: doll-nod 1.1s ease-in-out infinite;
+}
+.doll-head-tilt {
+  transform: rotate(5deg);
+}
+.doll-blink {
+  animation: doll-blink 4.4s infinite;
+}
+.doll-mouth-talk {
+  animation: doll-talk 0.26s ease-in-out infinite alternate;
+}
+.doll-wave {
+  transform-origin: 20% 95%;
+  animation: doll-wave 0.9s ease-in-out infinite alternate;
+}
+.doll-sparkle {
+  animation: doll-sparkle 1.4s ease-in-out infinite alternate;
+}
+.doll-dot {
+  animation: doll-dot 1.2s ease-in-out infinite;
+}
+.bubble-in {
+  animation: bubble-in 0.28s ease-out;
+}
+
+@keyframes doll-breathe {
+  50% {
+    transform: scaleY(1.015);
+  }
+}
+@keyframes doll-nod {
+  50% {
+    transform: translateY(2px) rotate(-1.5deg);
+  }
+}
+@keyframes doll-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes doll-talk {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes doll-wave {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes doll-sparkle {
+  from {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+@keyframes doll-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes bubble-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .doll *,
+  .doll-dot,
+  .bubble-in {
+    animation: none !important;
+  }
 }
