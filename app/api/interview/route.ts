@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import {
+  API_KEY_HEADER,
   DIMENSION_KEYS,
   INTERVIEWER_NAME,
   LIMITS,
@@ -249,11 +250,14 @@ function toErrorResponse(error: unknown) {
     return errorResponse("面試官回應逾時，請再試一次。", 504);
   }
   if (error instanceof OpenAI.APIError) {
-    if (error.status === 401 || error.status === 403) {
-      return errorResponse("OpenAI 金鑰無效或沒有權限，請檢查 .env.local。", 500);
+    if (error.status === 401) {
+      return errorResponse("OpenAI 金鑰無效，請到「設定 API 金鑰」重新輸入。", 401);
+    }
+    if (error.status === 403) {
+      return errorResponse("這把金鑰沒有使用此模型的權限，請檢查 OpenAI 專案設定。", 403);
     }
     if (error.code === "insufficient_quota") {
-      return errorResponse("OpenAI 帳戶額度不足，請檢查帳單設定。", 503);
+      return errorResponse("你的 OpenAI 帳戶額度不足，請檢查帳單設定。", 402);
     }
     if (error.status === 429) {
       return errorResponse("請求太頻繁，請稍候再試。", 429);
@@ -277,9 +281,13 @@ export async function POST(request: Request) {
     return errorResponse(parsed.error.issues[0]?.message ?? "請求格式錯誤。", 400);
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  // BYOK：只使用使用者在瀏覽器設定的金鑰，不讀伺服器環境變數
+  const apiKey = request.headers.get(API_KEY_HEADER)?.trim();
   if (!apiKey) {
-    return errorResponse("伺服器尚未設定 OPENAI_API_KEY。", 500);
+    return errorResponse("請先在「設定 API 金鑰」輸入你的 OpenAI 金鑰。", 401);
+  }
+  if (!/^sk-\S{20,200}$/.test(apiKey)) {
+    return errorResponse("OpenAI 金鑰格式不正確，請到「設定 API 金鑰」重新輸入。", 401);
   }
 
   // 題數多時評分要寫十題示範回答，需要較長的時間
@@ -295,7 +303,12 @@ export async function POST(request: Request) {
   } catch (error) {
     // 使用者已離開或重新開始，不需要記錄
     if (request.signal.aborted) return new Response(null, { status: 499 });
-    console.error("[/api/interview]", error);
+    // 只記錄狀態與訊息，避免把使用者金鑰相關的請求細節寫進伺服器紀錄
+    if (error instanceof OpenAI.APIError) {
+      console.error("[/api/interview]", error.status, error.code, error.message);
+    } else {
+      console.error("[/api/interview]", error);
+    }
     return toErrorResponse(error);
   }
 }

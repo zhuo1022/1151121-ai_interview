@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { INTERVIEWER_NAME, LIMITS, type Question, type Turn } from "@/lib/interview";
+import { ApiKeySettings } from "./api-key-settings";
 import { InterviewRoom, type Mood } from "./dolls";
 import {
   CandidateBubble,
@@ -213,6 +214,7 @@ export function Interview(props: {
         <header className="flex items-end gap-6 px-1">
           <h1 className="sr-only">模擬面試</h1>
           <Progress current={number} total={totalQuestions} />
+          <ApiKeySettings className={`${textButton} whitespace-nowrap`}>金鑰設定</ApiKeySettings>
           <button type="button" className={textButton} onClick={props.onRestart}>
             結束並重來
           </button>

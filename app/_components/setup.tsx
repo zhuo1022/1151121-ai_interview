@@ -1,7 +1,9 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { maskApiKey, useApiKey } from "@/lib/api-key";
 import { INTERVIEWER_NAME, LIMITS, QUESTION_COUNT } from "@/lib/interview";
+import { ApiKeySettings } from "./api-key-settings";
 import { InterviewerDoll } from "./dolls";
 import { Lamp, Mug, Nameplate } from "./scenery";
 import { SiteHeader } from "./site-header";
@@ -37,7 +39,9 @@ export function Setup(props: {
 }) {
   const length = props.jobDescription.trim().length;
   const count = parseQuestionCount(props.countText);
-  const ready = length >= LIMITS.jobDescriptionMin && count !== null && !props.loading;
+  const apiKey = useApiKey();
+  const ready =
+    length >= LIMITS.jobDescriptionMin && count !== null && apiKey !== null && !props.loading;
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -161,6 +165,20 @@ export function Setup(props: {
                     ? `請輸入 ${QUESTION_COUNT.min} 到 ${QUESTION_COUNT.max} 的整數`
                     : `${QUESTION_COUNT.min} 到 ${QUESTION_COUNT.max} 題，追問也算一題`}
                 </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <p className="text-lg font-bold">OpenAI API 金鑰</p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-dashed border-line px-4 py-3">
+                <p className={apiKey ? "text-muted" : "font-bold text-danger"}>
+                  {apiKey
+                    ? `已設定（${maskApiKey(apiKey)}），只存在這個瀏覽器`
+                    : "使用自己的金鑰（BYOK），設定後才能開始面試"}
+                </p>
+                <ApiKeySettings className="cursor-pointer rounded-full border-2 border-foreground px-4 py-1.5 text-sm font-bold hover:bg-wall hover:text-on-wall">
+                  {apiKey ? "更換金鑰" : "設定金鑰"}
+                </ApiKeySettings>
               </div>
             </div>
 

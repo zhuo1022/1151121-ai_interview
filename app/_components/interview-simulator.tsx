@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { getApiKey } from "@/lib/api-key";
 import {
+  API_KEY_HEADER,
   QUESTION_COUNT,
   type Evaluation,
   type InterviewError,
@@ -15,11 +17,15 @@ import { Result } from "./result";
 import { Setup, parseQuestionCount } from "./setup";
 
 async function callInterview(body: InterviewRequest, signal: AbortSignal) {
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    throw new Error("請先在「設定 API 金鑰」輸入你的 OpenAI 金鑰。");
+  }
   let response: Response;
   try {
     response = await fetch("/api/interview", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", [API_KEY_HEADER]: apiKey },
       body: JSON.stringify(body),
       signal,
     });

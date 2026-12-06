@@ -2,6 +2,9 @@
 
 export const INTERVIEWER_NAME = "小栗";
 
+/** BYOK：前端把使用者的 OpenAI 金鑰放在這個請求標頭送到 /api/interview */
+export const API_KEY_HEADER = "x-openai-api-key";
+
 export const QUESTION_COUNT = { min: 1, max: 10, default: 3 } as const;
 
 export const LIMITS = {

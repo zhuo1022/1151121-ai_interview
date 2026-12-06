@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ApiKeySettings } from "./api-key-settings";
 import { ChestnutMark } from "./scenery";
 import { primaryButton } from "./ui";
 
@@ -22,8 +23,9 @@ export function Wordmark() {
 export function SiteHeader({ minimal = false }: { minimal?: boolean }) {
   if (minimal) {
     return (
-      <header className="relative z-30 mx-auto flex w-full max-w-6xl px-4 py-5 sm:px-6">
+      <header className="relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Wordmark />
+        <ApiKeySettings className="cursor-pointer text-sm font-medium underline-offset-4 hover:underline" />
       </header>
     );
   }
@@ -42,9 +44,12 @@ export function SiteHeader({ minimal = false }: { minimal?: boolean }) {
             </Link>
           ))}
         </nav>
-        <Link href="/interview" className={`${primaryButton} whitespace-nowrap`}>
-          開始面試
-        </Link>
+        <div className="flex items-center gap-5">
+          <ApiKeySettings className="hidden cursor-pointer text-sm font-medium whitespace-nowrap underline-offset-4 hover:underline sm:block" />
+          <Link href="/interview" className={`${primaryButton} whitespace-nowrap`}>
+            開始面試
+          </Link>
+        </div>
       </div>
     </header>
   );
